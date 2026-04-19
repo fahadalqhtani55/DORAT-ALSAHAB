@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تتبع الإنتاج اليومي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f3;color:#1a1a1a;padding:1.5rem}
+.app{max-width:720px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.75rem;gap:12px;flex-wrap:wrap}
+.brand-title{font-size:20px;font-weight:500;letter-spacing:-0.3px}
+.brand-sub{font-size:13px;color:#666;margin-top:4px}
+.lang-pill{display:flex;border:0.5px solid #ccc;border-radius:99px;overflow:hidden}
+.lang-btn{font-size:12px;padding:6px 16px;border:none;background:transparent;cursor:pointer;color:#666;font-family:inherit}
+.lang-btn.active{background:#185FA5;color:#E6F1FB;border-radius:99px}
+.date-strip{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;padding:10px 14px;background:#ebebeb;border-radius:12px}
+.date-strip label{font-size:13px;color:#666}
+.date-strip input{font-size:13px;border:none;background:transparent;color:#1a1a1a;outline:none;cursor:pointer}
+.section-label{font-size:11px;font-weight:500;color:#999;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px}
+.machines{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:1.25rem}
+.mcard{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:14px 12px}
+.mcard-head{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.mcard-dot{width:8px;height:8px;border-radius:50%}
+.dot-blow{background:#1D9E75}
+.dot-inj{background:#7F77DD}
+.mcard-type{font-size:11px;color:#888}
+.mcard-name{font-size:14px;font-weight:500;margin-bottom:10px}
+.size-sel{width:100%;font-size:12px;border:0.5px solid #e0e0e0;border-radius:8px;padding:5px 8px;background:#f5f5f3;color:#1a1a1a;margin-bottom:10px;outline:none}
+.size-badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;background:#E1F5EE;color:#085041;margin-bottom:10px}
+.mcard-input{width:100%;font-size:24px;font-weight:500;color:#1a1a1a;border:none;border-bottom:1.5px solid #ddd;background:transparent;padding:4px 0 6px;text-align:center;outline:none}
+.mcard-input:focus{border-bottom-color:#378ADD}
+.mcard-unit{font-size:11px;color:#aaa;text-align:center;margin-top:5px}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem}
+.scard{background:#ebebeb;border-radius:12px;padding:14px 16px}
+.scard-label{font-size:11px;color:#666;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.scard-dot{width:6px;height:6px;border-radius:50%}
+.scard-val{font-size:26px;font-weight:500;line-height:1}
+.scard-sub{font-size:11px;color:#999;margin-top:4px}
+.scard.total{background:#E6F1FB}
+.scard.total .scard-label{color:#0C447C}
+.scard.total .scard-val{color:#0C447C}
+.scard.total .scard-sub{color:#185FA5}
+.notes-wrap{margin-bottom:1.5rem}
+.notes-wrap label{font-size:13px;color:#666;display:block;margin-bottom:7px}
+.notes-wrap textarea{width:100%;font-size:13px;border:0.5px solid #e0e0e0;border-radius:12px;padding:10px 12px;background:#fff;color:#1a1a1a;resize:none;height:72px;font-family:inherit;outline:none}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:1.75rem}
+.btn-save{font-size:13px;padding:9px 22px;border-radius:99px;border:none;background:#185FA5;color:#E6F1FB;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-wa{font-size:13px;padding:9px 22px;border-radius:99px;border:0.5px solid #ccc;background:transparent;color:#1a1a1a;cursor:pointer;font-family:inherit}
+.copy-ok{font-size:12px;color:#0F6E56;display:none}
+.hist-section{border-top:0.5px solid #e0e0e0;padding-top:1.25rem}
+.hist-title{font-size:14px;font-weight:500;margin-bottom:12px}
+.hist-row{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:0.5px solid #e0e0e0}
+.hist-date{font-size:12px;color:#888}
+.hist-detail{font-size:12px;color:#aaa}
+.hist-total{font-size:13px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="app" id="app" dir="rtl">
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-title" id="ttl">تتبع الإنتاج اليومي</div>
+    <div class="brand-sub" id="sub">سجّل إنتاج كل ماكينة</div>
+  </div>
+  <div class="lang-pill">
+    <button class="lang-btn active" onclick="setLang('ar')">العربية</button>
+    <button class="lang-btn" onclick="setLang('en')">English</button>
+  </div>
+</div>
+<div class="date-strip">
+  <label id="lbl_date">التاريخ</label>
+  <input type="date" id="dateInput">
+</div>
+<div class="section-label" id="lbl_machines">المكائن</div>
+<div class="machines" id="machineCards"></div>
+<div class="section-label" id="lbl_summary">ملخص الإنتاج</div>
+<div class="summary-grid" id="summaryGrid"></div>
+<div class="notes-wrap">
+  <label id="lbl_notes">ملاحظات اليوم</label>
+  <textarea id="notesInput"></textarea>
+</div>
+<div class="action-row">
+  <button class="btn-save" id="btn_save" onclick="saveEntry()">حفظ اليوم</button>
+  <button class="btn-wa" id="btn_wa" onclick="copyWA()">نسخ تقرير واتساب</button>
+  <span class="copy-ok" id="copyOk"></span>
+</div>
+<div class="hist-section" id="histSection"></div>
+</div>
+<script>
+const T={ar:{title:'تتبع الإنتاج اليومي',sub:'سجّل إنتاج كل ماكينة',date:'التاريخ',machines:'المكائن',summary:'ملخص الإنتاج',notes:'ملاحظات اليوم (توقفات، أعطال...)',notesPh:'مثال: نفخ 2 توقفت ساعة...',save:'حفظ اليوم',wa:'نسخ تقرير واتساب',copied:'تم النسخ!',saved:'تم الحفظ!',enterFirst:'أدخل الكميات أولاً',tBlow:'ماكينة نفخ',tInj:'ماكينة حقن',uBot:'علبة',uCap:'غطاء',sizeLabel:'الحجم',recentLog:'السجل الأخير',dir:'rtl',mNames:['نفخ 1','نفخ 2','نفخ 3','حقن 1'],lbl1L:'1 لتر (نفخ 1 + 2)',lblBig:'نفخ 3 حسب الحجم',lblCaps:'أغطية (حقن)',lblTotal:'الإجمالي الكلي',repHeader:'تقرير الإنتاج اليومي',repNotes:'ملاحظات',repTotal:'الإجمالي'},en:{title:'Daily Production Tracker',sub:'Log output for each machine',date:'Date',machines:'Machines',summary:'Production Summary',notes:'Daily notes (downtime, issues...)',notesPh:'e.g. Blow 2 stopped for 1 hour...',save:'Save Day',wa:'Copy WhatsApp Report',copied:'Copied!',saved:'Saved!',enterFirst:'Enter quantities first.',tBlow:'Blow machine',tInj:'Injection machine',uBot:'bottles',uCap:'caps',sizeLabel:'Size',recentLog:'Recent Log',dir:'ltr',mNames:['Blow 1','Blow 2','Blow 3','Injection 1'],lbl1L:'1L (Blow 1 + 2)',lblBig:'Blow 3 by size',lblCaps:'Caps (Injection)',lblTotal:'Grand Total',repHeader:'Daily Production Report',repNotes:'Notes',repTotal:'Total'}};
+let lang='ar';
+const sizes3=['2L','3L','4L','5L'];
+const machineDefs=[{id:'n1',type:'blow',fixedSize:'1L'},{id:'n2',type:'blow',fixedSize:'1L'},{id:'n3',type:'blow',sizes:sizes3},{id:'h1',type:'inj'}];
+function buildCards(){const t=T[lang];const el=document.getElementById('machineCards');el.innerHTML='';machineDefs.forEach((m,i)=>{const isBlow=m.type==='blow';const div=document.createElement('div');div.className='mcard';let sizeHtml='';if(m.fixedSize){sizeHtml=`<div class="size-badge">${m.fixedSize}</div>`;}else if(m.sizes){sizeHtml=`<select class="size-sel" id="size_${m.id}" onchange="updateSummary()">${m.sizes.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>`;}div.innerHTML=`<div class="mcard-head"><div class="mcard-dot ${isBlow?'dot-blow':'dot-inj'}"></div><span class="mcard-type">${isBlow?t.tBlow:t.tInj}</span></div><div class="mcard-name">${t.mNames[i]}</div>${sizeHtml}<input type="number" class="mcard-input" id="inp_${m.id}" min="0" placeholder="0" oninput="updateSummary()"><div class="mcard-unit">${isBlow?t.uBot:t.uCap}</div>`;el.appendChild(div);});}
+function getVals(){return machineDefs.map((m,i)=>{const sEl=document.getElementById('size_'+m.id);const size=sEl?sEl.value:(m.fixedSize||null);const val=parseInt(document.getElementById('inp_'+m.id).value)||0;return{...m,size,val,name:T[lang].mNames[i]};});}
+function updateSummary(){const t=T[lang];const vals=getVals();const v1L=vals.filter(m=>m.size==='1L').reduce((a,b)=>a+b.val,0);const n3=vals.find(m=>m.id==='n3');const n3size=n3?n3.size:'2L';const n3val=n3?n3.val:0;const vCaps=vals.filter(m=>m.type==='inj').reduce((a,b)=>a+b.val,0);const vTotal=vals.reduce((a,b)=>a+b.val,0);const grid=document.getElementById('summaryGrid');let html='';html+=`<div class="scard"><div class="scard-label"><div class="scard-dot" style="background:#1D9E75"></div><span>${t.lbl1L}</span></div><div class="scard-val">${v1L.toLocaleString()}</div><div class="scard-sub">${t.uBot}</div></div>`;html+=`<div class="scard"><div class="scard-label"><div class="scard-dot" style="background:#5DCAA5"></div><span>${t.lblBig} · ${n3size}</span></div><div class="scard-val">${n3val.toLocaleString()}</div><div class="scard-sub">${t.uBot}</div></div>`;html+=`<div class="scard"><div class="scard-label"><div class="scard-dot" style="background:#7F77DD"></div><span>${t.lblCaps}</span></div><div class="scard-val">${vCaps.toLocaleString()}</div><div class="scard-sub">${t.uCap}</div></div>`;html+=`<div class="scard total"><div class="scard-label"><span>${t.lblTotal}</span></div><div class="scard-val">${vTotal.toLocaleString()}</div><div class="scard-sub">${t.uBot} + ${t.uCap}</div></div>`;grid.innerHTML=html;}
+function getHistory(){try{return JSON.parse(localStorage.getItem('prod_v3')||'[]')}catch{return[]}}
+function saveHistory(h){try{localStorage.setItem('prod_v3',JSON.stringify(h))}catch{}}
+function saveEntry(){const t=T[lang];const vals=getVals();const total=vals.reduce((a,b)=>a+b.val,0);if(!total){alert(t.enterFirst);return}const date=document.getElementById('dateInput').value;const notes=document.getElementById('notesInput').value.trim();const entry={date,vals:vals.map(m=>({id:m.id,name:m.name,type:m.type,size:m.size,val:m.val})),total,notes};const h=getHistory().filter(e=>e.date!==date);h.unshift(entry);saveHistory(h.slice(0,60));renderHistory();alert(t.saved);}
+function copyWA(){const t=T[lang];const vals=getVals();const date=document.getElementById('dateInput').value;const notes=document.getElementById('notesInput').value.trim();const v1L=vals.filter(m=>m.size==='1L').reduce((a,b)=>a+b.val,0);const n3=vals.find(m=>m.id==='n3');const n3size=n3?.size||'';const n3val=n3?.val||0;const caps=vals.filter(m=>m.type==='inj').reduce((a,b)=>a+b.val,0);const total=vals.reduce((a,b)=>a+b.val,0);let msg=`${t.repHeader}\n📅 ${date}\n─────────────────\n`;vals.forEach(m=>{const sz=m.size?` (${m.size})`:'';const u=m.type==='blow'?t.uBot:t.uCap;msg+=`• ${m.name}${sz}: ${m.val.toLocaleString()} ${u}\n`;});msg+=`─────────────────\n`;msg+=`1L: ${v1L.toLocaleString()} ${t.uBot}\n`;if(n3val>0)msg+=`${n3size}: ${n3val.toLocaleString()} ${t.uBot}\n`;msg+=`${lang==='ar'?'أغطية':'Caps'}: ${caps.toLocaleString()} ${t.uCap}\n`;msg+=`${t.repTotal}: ${total.toLocaleString()}\n`;if(notes)msg+=`\n${t.repNotes}: ${notes}`;navigator.clipboard.writeText(msg).then(()=>{const el=document.getElementById('copyOk');el.textContent=t.copied;el.style.display='inline';setTimeout(()=>{el.style.display='none'},2500);}).catch(()=>alert(msg));}
+function renderHistory(){const t=T[lang];const h=getHistory();const sec=document.getElementById('histSection');if(!h.length){sec.innerHTML='';return}let html=`<div class="hist-title">${t.recentLog}</div>`;h.slice(0,8).forEach(e=>{const detail=e.vals.map(m=>`${m.name}${m.size?' ('+m.size+')':''}: ${m.val.toLocaleString()}`).join(' · ');html+=`<div class="hist-row"><span class="hist-date">${e.date}</span><span class="hist-detail">${detail}</span><span class="hist-total">${e.total.toLocaleString()}</span></div>`;});sec.innerHTML=html;}
+function applyLang(l){const t=T[l];document.getElementById('app').dir=t.dir;document.getElementById('ttl').textContent=t.title;document.getElementById('sub').textContent=t.sub;document.getElementById('lbl_date').textContent=t.date;document.getElementById('lbl_machines').textContent=t.machines;document.getElementById('lbl_summary').textContent=t.summary;document.getElementById('lbl_notes').textContent=t.notes;document.getElementById('notesInput').placeholder=t.notesPh;document.getElementById('btn_save').textContent=t.save;document.getElementById('btn_wa').textContent=t.wa;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`.lang-btn[onclick="setLang('${l}')"]`).classList.add('active');buildCards();updateSummary();renderHistory();}
+function setLang(l){lang=l;applyLang(l)}
+document.getElementById('dateInput').value=new Date().toISOString().split('T')[0];
+applyLang('ar');
+</script>
+</body>
+</html>
